@@ -63,7 +63,7 @@ Eg: "N4 L0 0,0,1,1 L1 1,0,1,3 L2 2,0,1,2 L3 3,0,1,4"
 
 
 The following structure is used to maintain network schedules to be sent out by the Coordinator.
-https://gitlab.lrz.de/teaching_zoppi/hiwi-dynsched-sharada/blob/d70d5aa3faba11f413ee81934cc772350a9de7d8/contiki-ng/os/net/mac/tsch/tsch.h#L182
+https://github.com/tum-lkn/contiki-ng/blob/f7b63e388f1fb0e1f0fc84a0f3cbd445579ea2c1/os/services/dynsched/infra/dyn_sched.h#L53
 ```
 struct network_schedules {
   uint8_t num_links;
@@ -72,7 +72,7 @@ struct network_schedules {
 ```
 
 The structure `tsch_slotframe_and_links_link` is modified to contain the `nodeid` field.
-https://gitlab.lrz.de/teaching_zoppi/hiwi-dynsched-sharada/blob/d70d5aa3faba11f413ee81934cc772350a9de7d8/contiki-ng/os/net/mac/framer/frame802154e-ie.h#L55
+https://github.com/tum-lkn/contiki-ng/blob/f7b63e388f1fb0e1f0fc84a0f3cbd445579ea2c1/os/net/mac/framer/frame802154e-ie.h#L55
 ```
 struct tsch_slotframe_and_links_link {
   uint16_t timeslot;
@@ -92,17 +92,14 @@ N Links
 ```
 
 `tsch_packet_create_eb()` at the Coordinator picks up the schedule and populates it in the EB's Information Element (IE) using the function `dynsched_create_ies_sf_and_link()`.
-https://gitlab.lrz.de/teaching_zoppi/hiwi-dynsched-sharada/blob/d70d5aa3faba11f413ee81934cc772350a9de7d8/contiki-ng/os/net/mac/tsch/tsch-packet.c#L227
 
 `eb_input()` at the Nodes parse the EB, use the IE contained in the EB and create their schedule accordingly using `dynsched_create_schedule_from_ies()`.
-https://gitlab.lrz.de/teaching_zoppi/hiwi-dynsched-sharada/blob/d70d5aa3faba11f413ee81934cc772350a9de7d8/contiki-ng/os/net/mac/tsch/tsch.c#L397
 
 #### Schedule population at the Node: 
-Each Node parses the EB and extracts the `dynsched_schedules` information from it. After doing so, it only adds those links in which `nodeid` field matches self node id. Rest of the links in the slotframe are configured to be `LINK_OPTION_RX`.
+Each Node parses the EB and extracts the `dynsched_schedules` information from it. After doing so, it only adds those links in which `nodeid` field matches self node id. The rest of the links in the slotframe are configured to be `LINK_OPTION_RX`.
 
 #### Linktype: 
 Coordinator is configured with `LINK_TYPE_ADVERTISING` whereas the Nodes are configured with `LINK_TYPE_NORMAL`. This is to stop the Nodes from sending EBs. 
-
 
 
 
@@ -133,15 +130,15 @@ Coordinator is configured with `LINK_TYPE_ADVERTISING` whereas the Nodes are con
 
 1. While including the Schedule in the EB, only *slotframe* is fetched from Coordinators schedule whereas rest of the info is fetched from the *dynsched_schedules* struct which is independent of Coordinators Schedule.
 
-2. At the Node, while adding a link, a RX link is added by default. Only if the *nodeid* field in the IE matches that of the Node, then a link with corresponding *link_options* will be added.
+2. At the Node, while adding a link, an RX link is added by default. Only if the *nodeid* field in the IE matches that of the Node, then a link with corresponding *link_options* will be added.
 
 3. Both at the Coordinator and Node, it is observed that a certain number of slots are skipped every time the Schedule is changed. (Scope for evaluation).
 
-4. Due to high traffic on serial ports, sometimes invalid strings are sent over the serial port. Appropriate checks have been put in place to discard such half cooked strings.
+4. Due to high traffic on serial ports, sometimes invalid strings are sent over the serial port. Appropriate checks have been put in place to discard such half-cooked strings.
 
-5. Changing tx slots of coordinator in adjacent schedules might cause nodes to miss EBs. As Nodes might be in TX at that time slot as per the old schedule and hence cannot listen to the new EB sent by the Coordinator as per new Schedule.
+5. Changing tx slots of coordinator in adjacent schedules might cause nodes to miss EBs. Nodes might be in TX at that time slot as per the old schedule and hence cannot listen to the new EB sent by the Coordinator as per new Schedule.
 
-6. It is advised to have a fixed TX slot for the Coordinator for the entire network period where all the other Nodes are in RX. This will make sure that the Nodes won't miss Coordinator's EBs at any point.
+6. It is advised to have a fixed TX slot for the Coordinator for the entire network period where all the other Nodes are in RX. This will make sure that the Nodes won't miss the Coordinator's EBs at any point.
 
 #### Scaling:
-The determining factor for the scaling of the implementation is the size of the network schedule that can be incorporated in an EB. Currently, it is limited by the parameter `FRAME802154E_IE_MAX_LINKS` given by 4. This decides the number of links that can be embedded in the IE of the EB. Higher the value, morennumber of links can be embedded in the EB and hence larger network schedules can be communicated to accommodate more number of Nodes. The following parameter from the dynamic scheduling APIs maps on to the above mentioned MAX_LINKS parameter `DYNSCHED_TSCH_SCHEDULE_DEFAULT_LENGTH`. It is observed that the dynamic scheduling network can be sustained up until the value of 14. After which the header size of 802.15.4 frame exceeds the limit and EB packet creation fails in the function `create_frame()`. So, currently, with the current implementation, the network can be scaled up to 14 Nodes. https://gitlab.lrz.de/teaching_zoppi/hiwi-dynsched-sharada/blob/master/contiki-ng/os/net/mac/framer/framer-802154.c#L60
+The determining factor for the scaling of the implementation is the size of the network schedule that can be incorporated in an EB. Currently, it is limited by the parameter `FRAME802154E_IE_MAX_LINKS` given by 4. This decides the number of links that can be embedded in the IE of the EB. Higher the value, morennumber of links can be embedded in the EB and hence larger network schedules can be communicated to accommodate more number of Nodes. The following parameter from the dynamic scheduling APIs maps on to the above mentioned MAX_LINKS parameter `DYNSCHED_TSCH_SCHEDULE_DEFAULT_LENGTH`. It is observed that the dynamic scheduling network can be sustained up until the value of 14. After which the header size of 802.15.4 frame exceeds the limit and EB packet creation fails in the function `create_frame()`. So, with the current implementation, the network can be scaled up to 14 Nodes. https://github.com/tum-lkn/contiki-ng/blob/f7b63e388f1fb0e1f0fc84a0f3cbd445579ea2c1/os/net/mac/framer/framer-802154.c#L60

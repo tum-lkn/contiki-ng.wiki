@@ -17,7 +17,7 @@ We consider a star topology with nodes being at one hop distance from the Coordi
 
 An example application that runs the dynamic scheduling infrastructure, is provided along with the implementation. The application is a simple [NullNet](https://github.com/contiki-ng/contiki-ng/wiki/Documentation:-NullNet) application, that periodically broadcasts a counter value.
 
-Follow the [Step by step guide](https://github.com/zipper555/contiki-ng/wiki/Step-by-step-guide-for-Dynamic-Scheduling) to run the dynamic scheduling example program built using NullNet.
+Follow the [Step by step guide](https://github.com/tum-lkn/contiki-ng/wiki/Step-by-step-guide-for-Dynamic-Scheduling) to run the dynamic scheduling example program built using NullNet.
 
 
 # Dynamic Scheduling API implementation
@@ -28,7 +28,7 @@ The Dynamic Scheduling implementation consists of the following components
   * The application running at the Coordinator that responds to NM application and communicates the schedule to the nodes in the network.
   * Nodes, which respond to change in schedules sent by the Coordinator and update accordingly.
 
-More information about the implementation details of the API can be found in the API [Documentation](https://github.com/zipper555/contiki-ng/wiki/API-Documentation).
+More information about the implementation details of the API can be found in the API [Documentation](https://github.com/tum-lkn/contiki-ng/wiki/API-Documentation).
 
 
 # Contributors

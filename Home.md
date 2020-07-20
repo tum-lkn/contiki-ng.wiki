@@ -38,3 +38,4 @@ More information about the implementation details of the API can be found in the
 
 # License
 
+This project is licensed under the MIT License - see the LICENSE.md file in `contiki-ng/os/services/dynsched` for details.

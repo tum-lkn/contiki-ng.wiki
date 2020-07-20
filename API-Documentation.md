@@ -2,7 +2,7 @@
 # Network Manager application in Python
 
 A Network Manager application is implemented in the form of a Python script
-`contiki-ng/tests/dynsched/python/nm_serial.py`
+`contiki-ng/os/services/dynsched/python/nm_serial.py`
 
 The script spawns two threads: 
 1) `rthread` - Reads incoming data from the serial port, usually logs from the contiki-ng application.
